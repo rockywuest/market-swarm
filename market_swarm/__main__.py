@@ -50,9 +50,17 @@ def main():
     cal_parser.add_argument(
         "--questions", "-q", required=True, help="Path to calibration question set YAML"
     )
-    cal_parser.add_argument(
+    cal_population = cal_parser.add_mutually_exclusive_group()
+    cal_population.add_argument(
         "--pack", "-p", default="fmcg", help="Industry pack to calibrate (default: fmcg)"
     )
+    cal_population.add_argument(
+        "--personas-de",
+        type=int,
+        metavar="N",
+        help="Calibrate N German consumer personas only; stop on invalid model answers",
+    )
+    cal_parser.add_argument("--population-seed", type=int, default=42)
     cal_parser.add_argument(
         "--model", "-m", default=DEFAULT_MODEL, help=f"LLM model to use (default: {DEFAULT_MODEL})"
     )
@@ -160,10 +168,21 @@ def main():
 
         try:
             questions = load_question_set(args.questions)
+            personas = args.pack
+            if args.personas_de is not None:
+                from .population import load_personas_de
+
+                personas = load_personas_de(args.personas_de, seed=args.population_seed)
+                if len(personas) != args.personas_de:
+                    raise ValueError(
+                        f"Requested {args.personas_de} German personas but only "
+                        f"{len(personas)} are available."
+                    )
             report = run_calibration(
-                personas_or_pack=args.pack,
+                personas_or_pack=personas,
                 questions=questions,
                 model=args.model,
+                strict_responses=args.personas_de is not None,
             )
         except (FileNotFoundError, ValueError) as e:
             parser.exit(status=1, message=f"Error: {e}\n")

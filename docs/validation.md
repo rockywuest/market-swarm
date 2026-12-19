@@ -150,6 +150,41 @@ question sets via PR:
   in training. Expect calibration to drift toward web-typical answers on
   controversial topics.
 
+### Germany: EFSA food-safety benchmark (2025)
+
+The [EFSA Eurobarometer](https://www.efsa.europa.eu/en/corporate/pub/eurobarometer25)
+fixture uses eight single-answer items with published, weighted Germany results.
+Germany fieldwork ran from 26 March to 15 April 2025 (1,506 interviews). Each
+entry cites its chart and uses grouped answers at the published precision.
+Prompts are paraphrased. In the trust questions, the survey's spontaneous
+“don't know” response is an explicit simulation option, which can affect its share.
+
+The German case uses only synthetic consumer personas from the bundled
+`personas-de` file, not buyers or category managers. The German persona pool
+does not reproduce EFSA's sampling frame, weights or survey mode; survey
+respondents are 15+, whereas the synthetic pool starts at 18. Four questions
+share a trust stem. Treat the item-level gaps (including “don't know”) as
+diagnostics, not eight independent measures of market realism.
+
+```bash
+MARKET_SWARM_MOCK=1 python -m market_swarm calibrate \
+  --questions data/calibration/food_safety_de_efsa_2025.yaml \
+  --personas-de 64 --population-seed 42 --output report-de-mock.json
+```
+
+Mock answers deliberately use the reference shares. The mock run tests the CLI
+and report generation only. For a live check, omit `MARKET_SWARM_MOCK`, configure
+a model provider, and use the same model, sample size and seed before and after
+a persona change. The German CLI mode fails without a score if any model reply
+is missing or invalid; it never replaces failures with a choice. Keep the
+reference shares out of persona prompts, and reserve independently sourced
+questions for evaluation if these items inform tuning.
+
+This measures stated food-risk attitudes, trust in information sources and
+hypothetical reactions. It does not validate purchasing, price sensitivity,
+listing decisions or sales; those require separate evidence and blind backtests.
+The existing approximate EU starter fixture is unchanged.
+
 ### Example output
 
 ```

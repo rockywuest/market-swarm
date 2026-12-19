@@ -298,15 +298,17 @@ Questions about methodology or data? Open an issue or email [maintainers].
 
 **Disclaimer**: Personas-DE generates plausible synthetic consumer stories for market simulation. Narratives are LLM-generated interpretations of demographic records and should never be treated as factual consumer statements or real people. Use for product testing, scenario analysis, and research only.
 
-## v0.1 Calibration Results (measured, not claimed)
+## Historical v0.1 calibration results
 
 Release calibration run (2026-07-19): 200 sampled personas × 8 questions
-from `data/calibration/consumer_basics_eu.yaml`, 1,600 LLM calls, 19
+from the approximate EU demonstration set `data/calibration/consumer_basics_eu.yaml`,
+1,600 LLM calls, 19
 unparsable answers skipped. Full report:
 `data/personas-de/calibration_v0.1.json`. (An n=100 pre-run scored 78.6% —
-the result is stable across sample sizes.)
+a second observation, not a population stability estimate.)
 
-**Calibration Score: 79.8%** (100 × (1 − mean TVD))
+**Historical calibration score: 79.8%** (100 × (1 − mean TVD)). This is
+not an independent measure of representativeness or purchase behaviour.
 
 | Question | TVD | Reading |
 |---|---|---|
@@ -319,12 +321,17 @@ the result is stable across sample sizes.)
 | Household food budget share | 0.302 | weak — needs EVS-based conditioning (roadmap) |
 | Preferred product information | 0.503 | ❌ weak — LLM attitude bias, not demographic |
 
-The pattern is exactly what the methodology predicts: dimensions explicitly
-grounded in the demographic records track reality well; free attitudes
-inherit LLM training-data bias. v0.2 priorities follow directly from the
+In this run, some dimensions used in generation were closer to the
+approximate reference than unconditioned attitudes. This comparison alone
+does not identify the cause of the gaps. v0.2 priorities follow directly from the
 weakest rows — EVS spending conditioning and attitude grounding via
 ALLBUS-derived priors.
 
 Marginal fidelity of the released 1,000-persona set vs. official reference
 distributions: max deviation **4.3%**, average **2.1%** (see
 `personas_de_v0.1.stats.json`).
+
+The [separate EFSA Germany benchmark](validation.md#germany-efsa-food-safety-benchmark-2025)
+uses published German survey aggregates for food-risk attitudes. Its mock run
+is an integration check only. No live EFSA score is reported, and the shares
+are not used to generate or tune the released Personas-DE records.

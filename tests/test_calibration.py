@@ -377,3 +377,87 @@ class TestCrossProcessDeterminism:
         assert stable_seed("ab", "c") != stable_seed("a", "bc")
         assert stable_seed("a:b", "c") != stable_seed("a", "b:c")
         assert 0 <= stable_seed("Alice", "q1") < 2**31
+
+
+def test_de_efsa_fixture_preserves_published_distributions():
+    path = Path(__file__).resolve().parents[1] / "data/calibration/food_safety_de_efsa_2025.yaml"
+    questions = load_question_set(str(path))
+    expected = {
+        "qe10_3": (49, [84, 13, 3]),
+        "qe10_5": (56, [58, 39, 3]),
+        "qe10_8": (53, [74, 21, 5]),
+        "qe10_9": (58, [35, 63, 2]),
+        "qe12_1": (67, [85, 10, 5]),
+        "qe12_3": (69, [68, 13, 19]),
+        "qe12_4": (70, [70, 14, 16]),
+        "qe8a": (74, [37, 41, 16, 5, 1]),
+    }
+    assert len(questions) == len(expected)
+    assert {q.id for q in questions} == {f"efsa_de_2025_{key}" for key in expected}
+    for question in questions:
+        page, shares = expected[question.id.removeprefix("efsa_de_2025_")]
+        assert question.source["url"].endswith(f"#page={page}")
+        assert list(question.reference) == question.options
+        assert question.options[-1] == "Don't know"
+        assert [question.reference[o] for o in question.options] == pytest.approx(
+            [x / 100 for x in shares]
+        )
+        assert sum(question.reference.values()) == pytest.approx(1.0)
+
+
+def test_de_population_uses_local_consumers_in_mock_mode(monkeypatch):
+    from market_swarm.population import load_personas_de
+
+    monkeypatch.setenv("MARKET_SWARM_MOCK", "1")
+    first = load_personas_de(4, seed=7)
+    assert len(first) == 4
+    assert all(p.type == "population_consumer_de" and "State:" in p.system_prompt for p in first)
+    assert first == load_personas_de(4, seed=7)
+    assert first != load_personas_de(4, seed=8)
+
+
+@pytest.mark.parametrize("response", [{}, {"choice": "Out of range"}, {"choice": None}])
+def test_strict_real_calibration_rejects_bad_answers(monkeypatch, response):
+    from types import SimpleNamespace
+    from unittest.mock import Mock
+
+    import market_swarm.calibration as calibration
+    from market_swarm.industry_packs.base import PersonaDefinition
+
+    completion = SimpleNamespace(choices=[SimpleNamespace(message=SimpleNamespace(content=""))])
+    client = Mock()
+    client.chat.completions.create.return_value = completion
+    monkeypatch.setattr(calibration, "mock_enabled", lambda: False)
+    monkeypatch.setattr(calibration, "_get_client", lambda: ("openai", client))
+    monkeypatch.setattr(calibration, "_parse_llm_response", lambda _: response)
+    question = CalibrationQuestion(
+        id="strict_case",
+        question="Choose?",
+        options=["A", "B"],
+        reference={"A": 0.53, "B": 0.47},
+        source={"name": "Test", "url": "https://example.com"},
+    )
+    with pytest.raises(ValueError, match="strict_case.*no score"):
+        run_calibration([PersonaDefinition("Consumer", "test")], [question], strict_responses=True)
+    prompt = client.chat.completions.create.call_args.kwargs["messages"][1]["content"]
+    assert "0.53" not in prompt and "0.47" not in prompt
+
+
+def test_strict_real_calibration_rejects_provider_failure(monkeypatch):
+    import market_swarm.calibration as calibration
+    from market_swarm.industry_packs.base import PersonaDefinition
+
+    def unavailable():
+        raise RuntimeError("No API available")
+
+    monkeypatch.setattr(calibration, "mock_enabled", lambda: False)
+    monkeypatch.setattr(calibration, "_get_client", unavailable)
+    question = CalibrationQuestion(
+        id="provider_case",
+        question="Choose?",
+        options=["A", "B"],
+        reference={"A": 0.5, "B": 0.5},
+        source={"name": "Test", "url": "https://example.com"},
+    )
+    with pytest.raises(ValueError, match="provider_case.*no score"):
+        run_calibration([PersonaDefinition("Consumer", "test")], [question], strict_responses=True)
