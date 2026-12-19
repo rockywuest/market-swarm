@@ -204,6 +204,8 @@ def run_calibration(
     personas_or_pack: str | list,
     questions: list[CalibrationQuestion],
     model: str = DEFAULT_MODEL,
+    *,
+    strict_responses: bool = False,
 ) -> CalibrationReport:
     """Run calibration: have personas answer questions, score vs reference.
 
@@ -212,6 +214,7 @@ def run_calibration(
                          or a list of PersonaDefinition objects.
         questions: List of CalibrationQuestion objects.
         model: LLM model to use for persona responses.
+        strict_responses: Fail the run instead of imputing a missing or invalid answer.
 
     Returns:
         CalibrationReport with TVD scores and overall calibration score.
@@ -293,13 +296,22 @@ def run_calibration(
                         text = response.choices[0].message.content
 
                     data = _parse_llm_response(text)
-                    choice = data.get("choice", options_shuffled[0])
+                    choice = data.get("choice")
+                    if strict_responses and choice not in question.options:
+                        raise ValueError("Missing or invalid choice")
+                    if not strict_responses and "choice" not in data:
+                        choice = options_shuffled[0]
 
                     # Validate choice is in original (unshuffled) options
                     if choice not in question.options:
                         choice = question.options[0]
 
                 except Exception as e:
+                    if strict_responses:
+                        raise ValueError(
+                            f"Calibration stopped at {question.id} for {persona.name}: "
+                            "no valid response; no score was produced."
+                        ) from e
                     logger.warning(f"Failed to get response for {persona.name}: {e}")
                     choice = question.options[0]  # Fallback
 
@@ -373,7 +385,7 @@ def print_calibration_report(report: CalibrationReport) -> None:
         f"(Mean TVD: {report.overall_tvd:.3f})"
     )
     if report.mock_mode:
-        header_text += "\n[yellow]Note: MOCK mode — deterministic seeded responses[/yellow]"
+        header_text += "\n[yellow]MOCK mode samples from reference data; scores are not independent validation.[/yellow]"
 
     console.print(header_text)
     console.print()

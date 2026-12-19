@@ -1,0 +1,122 @@
+# Weighted Germany results; fieldwork 26 March to 15 April 2025, 1,506 interviews.
+# Source is the DE bar for each item. Published whole percentages sum to 100.
+# The four QE10 rows share a question stem; they are not independent dimensions.
+version: '1.0'
+region: DE
+description: 2025 German consumer reference for food risk, source trust and stated responses; not a purchase
+  benchmark.
+questions:
+- id: efsa_de_2025_qe10_3
+  question: How much do you trust scientists at universities or publicly funded research organisations as sources
+    of information about risks from food?
+  options: &id001
+  - Trust
+  - Do not trust
+  - Don't know
+  reference:
+    Trust: 0.84
+    Do not trust: 0.13
+    Don't know: 0.03
+  source:
+    name: EFSA Special Eurobarometer 103.3 (2025), DE, QE10.3, PDF p. 49
+    url: https://www.efsa.europa.eu/sites/default/files/2025-09/2025%20EB%20103.3%20EFSA%20Report_vfinal.pdf#page=49
+  note: Published DE chart shares; prompt paraphrased. Spontaneous uncertainty is an explicit simulation option;
+    published trust categories are combined.
+- id: efsa_de_2025_qe10_5
+  question: How much do you trust supermarkets or local grocers as sources of information about risks from
+    food?
+  options: *id001
+  reference:
+    Trust: 0.58
+    Do not trust: 0.39
+    Don't know: 0.03
+  source:
+    name: EFSA Special Eurobarometer 103.3 (2025), DE, QE10.5, PDF p. 56
+    url: https://www.efsa.europa.eu/sites/default/files/2025-09/2025%20EB%20103.3%20EFSA%20Report_vfinal.pdf#page=56
+  note: Published DE chart shares; prompt paraphrased. Spontaneous uncertainty is an explicit simulation option;
+    published trust categories are combined.
+- id: efsa_de_2025_qe10_8
+  question: How much do you trust national authorities as sources of information about risks from food?
+  options: *id001
+  reference:
+    Trust: 0.74
+    Do not trust: 0.21
+    Don't know: 0.05
+  source:
+    name: EFSA Special Eurobarometer 103.3 (2025), DE, QE10.8, PDF p. 53
+    url: https://www.efsa.europa.eu/sites/default/files/2025-09/2025%20EB%20103.3%20EFSA%20Report_vfinal.pdf#page=53
+  note: Published DE chart shares; prompt paraphrased. Spontaneous uncertainty is an explicit simulation option;
+    published trust categories are combined.
+- id: efsa_de_2025_qe10_9
+  question: How much do you trust the food industry as a source of information about risks from food?
+  options: *id001
+  reference:
+    Trust: 0.35
+    Do not trust: 0.63
+    Don't know: 0.02
+  source:
+    name: EFSA Special Eurobarometer 103.3 (2025), DE, QE10.9, PDF p. 58
+    url: https://www.efsa.europa.eu/sites/default/files/2025-09/2025%20EB%20103.3%20EFSA%20Report_vfinal.pdf#page=58
+  note: Published DE chart shares; prompt paraphrased. Spontaneous uncertainty is an explicit simulation option;
+    published trust categories are combined.
+- id: efsa_de_2025_qe12_1
+  question: Do you agree that rules are in place to ensure the food you eat is safe?
+  options: &id002
+  - Agree
+  - Disagree
+  - Don't know
+  reference:
+    Agree: 0.85
+    Disagree: 0.1
+    Don't know: 0.05
+  source:
+    name: EFSA Special Eurobarometer 103.3 (2025), DE, QE12.1, PDF p. 67
+    url: https://www.efsa.europa.eu/sites/default/files/2025-09/2025%20EB%20103.3%20EFSA%20Report_vfinal.pdf#page=67
+  note: Published DE chart shares; prompt paraphrased. Published grouped categories; not a measure of buying
+    behaviour.
+- id: efsa_de_2025_qe12_3
+  question: Do you agree that the EU has a dedicated body that gives scientific advice on food safety?
+  options: *id002
+  reference:
+    Agree: 0.68
+    Disagree: 0.13
+    Don't know: 0.19
+  source:
+    name: EFSA Special Eurobarometer 103.3 (2025), DE, QE12.3, PDF p. 69
+    url: https://www.efsa.europa.eu/sites/default/files/2025-09/2025%20EB%20103.3%20EFSA%20Report_vfinal.pdf#page=69
+  note: Published DE chart shares; prompt paraphrased. Published grouped categories; not a measure of buying
+    behaviour.
+- id: efsa_de_2025_qe12_4
+  question: Do you agree that the EU works with the food safety authorities in your country?
+  options: *id002
+  reference:
+    Agree: 0.7
+    Disagree: 0.14
+    Don't know: 0.16
+  source:
+    name: EFSA Special Eurobarometer 103.3 (2025), DE, QE12.4, PDF p. 70
+    url: https://www.efsa.europa.eu/sites/default/files/2025-09/2025%20EB%20103.3%20EFSA%20Report_vfinal.pdf#page=70
+  note: Published DE chart shares; prompt paraphrased. Published grouped categories; not a measure of buying
+    behaviour.
+- id: efsa_de_2025_qe8a
+  question: Imagine you prepare and eat eggs. A fictional news report describes a local and wider Salmonella
+    outbreak linked to eggs, with some hospitalisations but no deaths. Authorities recommend washing hands
+    when handling raw eggs, cleaning equipment and surfaces, and cooking eggs thoroughly. How likely are you
+    to change how you prepare or consume food in this situation?
+  options:
+  - Very likely
+  - Fairly likely
+  - Not very likely
+  - Not at all likely
+  - Don't know
+  reference:
+    Very likely: 0.37
+    Fairly likely: 0.41
+    Not very likely: 0.16
+    Not at all likely: 0.05
+    Don't know: 0.01
+  source:
+    name: EFSA Special Eurobarometer 103.3 (2025), DE, QE8a, PDF p. 74
+    url: https://www.efsa.europa.eu/sites/default/files/2025-09/2025%20EB%20103.3%20EFSA%20Report_vfinal.pdf#page=74
+  note: Published DE chart shares; prompt paraphrased. Stated response to a fictional scenario, not observed
+    behaviour.

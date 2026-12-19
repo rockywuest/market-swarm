@@ -324,7 +324,7 @@ def _load_hf_dataset(
     return result
 
 
-def _load_personas_de(n: int, seed: int = 42) -> list[PersonaDefinition]:
+def load_personas_de(n: int, seed: int = 42) -> list[PersonaDefinition]:
     """Load personas from locally generated personas-de JSONL dataset.
 
     Looks for data/personas-de/personas_de_v0.1.jsonl.
@@ -351,7 +351,9 @@ def _load_personas_de(n: int, seed: int = 42) -> list[PersonaDefinition]:
             f"Generate it with: python -m market_swarm generate-personas-de --n {n}"
         )
 
-    random.seed(seed)
+    if n < 1:
+        raise ValueError("German persona count must be at least one")
+    rng = random.Random(seed)
 
     personas = []
     seen_count = 0
@@ -367,12 +369,9 @@ def _load_personas_de(n: int, seed: int = 42) -> list[PersonaDefinition]:
             if len(personas) < n:
                 personas.append((persona_text, record))
             else:
-                j = random.randint(0, seen_count - 1)
+                j = rng.randint(0, seen_count - 1)
                 if j < n:
                     personas[j] = (persona_text, record)
-
-            if seen_count > n * 100:
-                break
 
     # Convert to PersonaDefinition
     result = []
@@ -470,7 +469,7 @@ def load_population(source: str, n: int, seed: int = 42) -> list[PersonaDefiniti
     elif source == "finepersonas":
         return _load_finepersonas(n, seed)
     elif source == "personas-de":
-        return _load_personas_de(n, seed)
+        return load_personas_de(n, seed)
     elif is_hf_source:
         _, dataset_id, column = source.split(":", 2)
         return _load_hf_dataset(dataset_id, column, n, seed)
