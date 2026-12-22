@@ -5,61 +5,42 @@
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue.svg)](pyproject.toml)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
 
-**Simulate how the market will react to your product — before you launch it.**
+**Generate product hypotheses. Check food concepts with a blind tasting.**
 
-Market Swarm runs your product concept past a swarm of LLM-powered personas:
-trade buyers, category managers and consumers — each with numbered decision
-priorities, concrete thresholds and real category economics. In 15 minutes you
-get scored feedback, ranked objections and channel-level differences that
-would otherwise surface months later in real negotiations.
+Market Swarm supports two distinct workflows:
 
-> **What this is:** a synthetic pre-research tool — a hypothesis generator
-> that makes your empirical research (and your launch) sharper.
-> **What this is not:** a replacement for real market research.
-> See [Limitations & Validation](#limitations--validation).
+- **Blind tasting:** Prepare three coded samples in counterbalanced order, collect
+  overall-liking ratings, and compare up to two candidates against a reference.
+  Runs locally without an LLM or API key. You collect and supply the ratings.
+- **Persona simulation:** Use fictional trade, category or consumer roles to
+  generate questions worth testing. Outputs are synthetic and are not market,
+  listing, purchase or sales forecasts.
 
-![market-swarm demo — 12 personas evaluate a product](docs/assets/demo.svg)
+## Start with a blind tasting (DE)
 
-▶ **[Live results demo](https://rockywuest.github.io/market-swarm/demo/)** — no install needed.
+See the [tasting guide](docs/sensory.md), [field setup and CSV import guide](docs/sensory/field-guide-de.md),
+and [printable participant sheet](docs/sensory/participant-sheet-de.pdf).
+The dry run in the tasting guide uses artificial responses only. It demonstrates
+setup and analysis, not a result from people.
 
----
+## Offline mock example
 
-## Try it in 2 minutes — no API key needed
+[View the static example](https://rockywuest.github.io/market-swarm/demo/), or
+run it locally with Python 3.11+:
 
 ```bash
 git clone https://github.com/rockywuest/market-swarm.git
 cd market-swarm
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-
-# Offline demo: deterministic mock evaluations, zero cost
 MARKET_SWARM_MOCK=1 python -m market_swarm simulate \
   --product examples/oat-bar-protein.yaml
 ```
 
-For real simulations, add one LLM key (`cp .env.example .env`, then set
-`GEMINI_API_KEY`, `ANTHROPIC_API_KEY`, `OPENROUTER_API_KEY` or
-`OPENAI_API_KEY`) and drop the `MARKET_SWARM_MOCK` flag.
-
-### Web dashboard
-
-```bash
-python server.py           # FastAPI + static dashboard on :8000
-```
-
-Pick a pack, run a simulation, watch the swarm score your product:
-
-![Dashboard: simulation results with per-agent scores and objections](docs/assets/dashboard.png)
-
----
-
-## The problem
-
-Bringing a new product to market means concept tests, focus groups at
-five-figure cost per round, and 4–8 week waits for panel results. Most
-mid-size manufacturers skip pre-launch research entirely and rely on gut
-feeling — then learn about their pricing problem in the first annual
-negotiation with a discounter.
+Mock results are deterministic example output: **no LLM and no people**. For an
+LLM-backed **simulation**, configure an API key in `.env` and omit the mock flag.
+Use `python server.py` for the local dashboard. Model responses remain fictional;
+the public static demo does not accept uploads or run simulations.
 
 ## The approach
 
@@ -96,8 +77,7 @@ Adding an industry = adding a directory. No engine changes
 | **Automotive / Mobility** — fleet managers, dealers, TCO-driven buyers | 10 | ✅ Available |
 | Financial Services · Real Estate · Retail/D2C · Energy | — | Roadmap |
 
-Depth over breadth: the FMCG pack is the flagship — it encodes actual trade
-economics (margin floors, shelf-space productivity in EUR per linear meter,
+The FMCG pack models simplified trade considerations (margin floors, shelf-space productivity in EUR per linear meter,
 cannibalization logic, promo mechanics), not generic "retail buyer" prompts.
 
 **Scaling beyond expert panels:** for consumer swarms of hundreds or
@@ -106,17 +86,6 @@ thousands of demographically weighted personas, see
 guide to open persona datasets (Nemotron-Personas, FinePersonas), official
 statistics for census-grounded generation, and why there is a
 Germany/EU-shaped gap this project intends to fill.
-
-## How this compares
-
-Honest positioning against the projects you might already know:
-
-| | Focus | What market-swarm does differently |
-|---|---|---|
-| [TinyTroupe](https://github.com/microsoft/TinyTroupe) (Microsoft) | General persona simulation for brainstorming & business insights | Domain depth over generality: personas encode trade economics (margin floors, cannibalization, shelf productivity), organized as industry packs, with a calibration score against official statistics |
-| [CAMEL-AI OASIS](https://github.com/camel-ai/oasis) / generative agents | Social dynamics at scale (feeds, networks, up to 1M agents) | Simulates *market decisions* (would a buyer list it? would a consumer buy it?), not social interaction |
-| [EDSL](https://github.com/expectedparrot/edsl) (Expected Parrot) | General survey & experiment framework | Opinionated end-to-end pipeline: product YAML in → scored verdicts, objections, PDF/PPTX out — plus hand-built expert personas you'd otherwise write yourself |
-| Synthetic-consumer SaaS tools | Closed platforms, "trust us" realism | MIT-licensed, runs offline in 2 minutes, and **publishes its calibration methodology and scores** — including where it's weak |
 
 ## Product definition
 
@@ -141,9 +110,9 @@ See `examples/` for complete definitions across all four packs.
 
 ## Limitations & Validation
 
-Market Swarm output is **synthetic**. As of v1.0.0 it has **not** been
-validated against real launch outcomes — and we say so out loud, because a
-simulation tool you can't calibrate is a toy.
+Persona simulation output is **synthetic** and has not been validated against
+real launch outcomes. The tasting tool analyzes supplied scores from a defined
+study; it does not verify how collection, eligibility or blinding were managed.
 
 What simulation is expected to be good at (objection discovery, relative
 variant ranking, channel differences) vs. weak at (absolute scores, volume
@@ -152,12 +121,12 @@ documented in [`docs/validation.md`](docs/validation.md). If you run the
 methodology against your own historical launches, we want to hear the results:
 positive or negative.
 
-## EU compliance by design
+## Data handling and limitations
 
-- **AI Act Art. 50** — every output (CLI, API, PDF, PPTX) carries an
-  AI-generation disclaimer. Non-negotiable, built into the engine.
-- **GDPR** — your product YAML goes to the LLM provider you configure;
-  the provider chain is explicit, no hidden calls.
+- **AI Act Art. 50** — simulation reports carry an AI-generation disclaimer.
+  Deterministic mock output is labeled as an example; tasting does not use AI.
+- **GDPR** — LLM-backed simulation sends product input to the configured provider.
+  The tasting workflow is local; use participant codes, not names or contact data.
 - **Fair competition** — personas are fictional people at **archetype**
   employers ("a leading hard-discount chain"), never real companies or
   real employees.

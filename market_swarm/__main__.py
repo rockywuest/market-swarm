@@ -6,6 +6,7 @@ import json
 from datetime import datetime
 from pathlib import Path
 
+from . import __version__
 from .engine import DEFAULT_MODEL, print_results, run_simulation
 
 
@@ -13,6 +14,7 @@ def main():
     parser = argparse.ArgumentParser(
         description="Market Swarm \u2014 LLM-powered market simulation for products & services"
     )
+    parser.add_argument("--version", action="version", version=__version__)
     subparsers = parser.add_subparsers(dest="command")
 
     # simulate command
@@ -104,6 +106,9 @@ def main():
         help="Max concurrent LLM calls (default: 5)",
     )
 
+    from .sensory import add_parser
+
+    add_parser(subparsers)
     args = parser.parse_args()
 
     if args.command == "simulate":
@@ -157,6 +162,11 @@ def main():
             with open(args.output, "w") as f:
                 json.dump(result.model_dump(), f, indent=2, ensure_ascii=False)
             print(f"\n\U0001f4be Results saved to {args.output}")
+
+    elif args.command == "sensory":
+        from .sensory import handle
+
+        handle(args, parser)
 
     elif args.command == "calibrate":
         from .calibration import (

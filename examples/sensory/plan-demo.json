@@ -1,0 +1,13 @@
+{
+  "schema_version": "sensory-v1",
+  "study_id": "oat_bar_demo",
+  "data_kind": "synthetic_demo",
+  "product_ids": ["reference", "beere_kuerbiskern", "honig"],
+  "reference_id": "reference",
+  "candidate_ids": ["beere_kuerbiskern", "honig"],
+  "slots": 36,
+  "min_pairs": 30,
+  "margin_points": 0.5,
+  "objective": "noninferiority",
+  "score_scale": "overall_liking_1_to_9"
+}

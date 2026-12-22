@@ -14,6 +14,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
+from .. import __version__
 from .jobs import JobManager
 from .routes import init_job_manager, router
 
@@ -33,7 +34,7 @@ async def lifespan(app: FastAPI) -> AsyncGenerator:
 
 app = FastAPI(
     title="Market Swarm API",
-    version="1.0.0",
+    version=__version__,
     description="LLM-powered market simulation for product launches",
     lifespan=lifespan,
 )
@@ -61,7 +62,7 @@ app.add_middleware(
 
 @app.get("/health")
 async def health_check() -> dict:
-    return {"status": "ok", "version": "1.0.0"}
+    return {"status": "ok", "version": __version__}
 
 
 app.include_router(router)

@@ -442,7 +442,7 @@
         <span class="tagline">AI Agent Simulation</span>
     </div>
     <h1><span class="accent" id="header-product-name">Market</span> Swarm</h1>
-    <p class="subtitle">AI-powered market simulation for product launches</p>
+    <p class="subtitle">Fictional concept feedback — not market evidence</p>
 </header>
 
 <div class="status-bar">
@@ -493,7 +493,7 @@
                     <div class="score-label">of 10</div>
                 </div>
             </div>
-            <p style="text-align:center; font-size:0.85rem; color:var(--slate-500);" id="listing-rate">Listing rate: &mdash;</p>
+            <p style="text-align:center; font-size:0.85rem; color:var(--slate-500);" id="listing-rate">Fictional positive verdicts: &mdash;</p>
         </div>
 
         <div class="card">
@@ -564,7 +564,7 @@
 
 <footer>
     <span class="accent">Market</span> Swarm — Open Source AI Product Launch Simulator<br>
-    <span style="opacity:0.6; font-size:0.65rem;">Results are AI-generated simulations, not empirical market research. All agent reactions are fictional.</span>
+    <span style="opacity:0.6; font-size:0.65rem;">Results are fictional simulations or deterministic mock output, not empirical market research.</span>
 </footer>
 
 <script>
@@ -1066,7 +1066,7 @@ function renderDashboard(data) {
     renderHeader(data);
     renderProductHero(data);
     renderScoreRing(data.avgScore);
-    document.getElementById('listing-rate').textContent = 'Listing rate: ' + (data.listingRate * 100).toFixed(0) + '%';
+    document.getElementById('listing-rate').textContent = 'Fictional positive verdicts: ' + (data.listingRate * 100).toFixed(0) + '%';
     renderAgents(data.agents);
     renderFeedback(data.objections, data.suggestions);
     renderChannelChart(data.channelScores);
@@ -1090,7 +1090,7 @@ async function init() {
             var raw = await res.json();
             var data = transformSimulationData(raw);
             renderDashboard(data);
-            document.getElementById('sim-status').textContent = 'Showing example results. Click "Start Simulation" to run.';
+            document.getElementById('sim-status').textContent = 'Offline mock example: no LLM called, no people surveyed. Start Simulation runs using the server configuration.';
             return;
         }
     } catch (e) { /* No sample-result.json */ }
